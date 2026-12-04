@@ -7,10 +7,10 @@
 <script>/* אבטחה: האפליקציה לא נטענת בתוך מסגרת של אתר אחר */ if(window.top!==window.self){ document.documentElement.style.display="none"; try{ window.top.location.replace(window.self.location.href); }catch(e){} }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PROJECTS · טיקטין</title>
-<link rel="icon" href="icon-192.png?v=1.6">
+<link rel="icon" href="icon-192.png?v=1.7">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
-<link rel="apple-touch-icon" href="icon-192.png?v=1.6">
+<link rel="apple-touch-icon" href="icon-192.png?v=1.7">
 <style>
 :root{
   --red:#d42a2f; --red-d:#a81f24; --orange:#f07a22;
@@ -528,10 +528,10 @@ details.more summary{cursor:pointer;color:var(--muted);font-size:12px;margin:4px
 
 <script>
 /* ================= CONFIG ================= */
-const VERSION = '1.6';
+const VERSION = '1.7';
 const VERSION_DATE = '04.12.2026';
 /* תקופת הרצה: נתונים כספיים מושבתים לכל המשתמשים (גם הנהלה וכספים) */
-const FIN_OFF = true;
+const FIN_OFF = false;   /* כספים: רק הנהלה בכירה (יובל, נדב, ערבה), נטענים מהשרת בזמן הצפייה ולא נשמרים במחשב */
 const SUPABASE_URL = 'https://wiwdszhdjnzyrbxxakbm.supabase.co';
 const SUPABASE_ANON_KEY = '';   // ימולא בהמשך
 const STATUSES = ['טרם התחיל','תכנון','מכרז','ביצוע','מוקפא','גמר','בוטל'];
@@ -582,7 +582,7 @@ function loadReal(){
   S.team=new Map(); const addT=(p,s)=>{ if(!p||!s) return; let t=S.team.get(p); if(!t) S.team.set(p,t=new Set()); t.add(s); };
   S.entries.forEach(e=>addT(e.project_id,e.staff_id)); S.projects.forEach(p=>addT(p.id,p.responsible_engineer_id));
   S.finance={}; S.incr=[]; S.bills=[];
-  const fe=FIN_OFF?null:document.getElementById('demoFinance');
+  const fe=null;
   if(fe){ const F=JSON.parse(fe.textContent); F.finance.forEach(r=>S.finance[r[0]]={base_fee:r[1],submitted_total:r[2],paid_total:r[3]}); S.bills=F.bills.map(r=>({project_id:r[0],num:r[1],sum:r[2],date:r[3],status:r[4],approved:r[5]})); }
   const y=S.staff.find(x=>x.full_name==='יובל טיקטין');
   me={staff_id:y?.id,name:'יובל טיקטין',role:'management',email:'yuval@tiktin.com'};
@@ -654,7 +654,7 @@ function sbDB(sb){
 }
 
 /* ================= HELPERS ================= */
-const isFin = () => ['management','finance'].includes(me.role);
+const isFin = () => GATE ? GATE.fin==='top' : ['management','finance'].includes(me.role);
 const isMgmt = () => me.role==='management';
 /* כתבי כמויות – הנהלה, ראשי צוותים ומזכירות (לפי טבלת ההרשאות; השרת בודק גם הרשאה אישית) */
 const BOQ_URL = 'https://tiktiny.github.io/tiktin-boq/';
@@ -1015,7 +1015,25 @@ function renderTeam(){
 }
 $('#teamChips').addEventListener('click',async e=>{ const b=e.target.closest('[data-rm]'); if(!b) return; await DB.teamRemove(curProj.id,+b.dataset.rm); renderTeam(); renderProjects(); });
 $('#teamAddBtn').onclick=async()=>{ const id=+$('#teamSel').value; if(!id) return toast('בחר עובד'); await DB.teamAdd(curProj.id,id); renderTeam(); renderProjects(); toast('העובד נוסף לצוות'); };
+let FIN={at:0,busy:false,synced:null};
+/* כספים: רק בזיכרון, רק בזמן הצפייה; אחרי 15 דקות נמחקים ונטענים מחדש מהשרת */
+function finClear(){ S.finance={}; S.bills=[]; S.lastBill=null; FIN.at=0; }
+async function loadFin(){
+  if(FIN.busy) return; FIN.busy=true;
+  $('#moneyAll').classList.add('hide'); $('#moneyCard').classList.add('hide'); $('#moneyEmpty').classList.remove('hide'); $('#moneyEmpty').textContent='טוען נתוני כספים…';
+  try{
+    const r=await rpc('pm_fin',{p_token:GATE.tok});
+    if(r.error){ FIN.busy=false; $('#moneyEmpty').textContent = r.error==='renew_fin' ? 'לצפייה בכספים צריך לאמת שוב את המחשב – צא מהתוכנה והיכנס מחדש עם קוד.' : r.error==='wait' ? 'יותר מדי בקשות כספים בשעה האחרונה – נסה שוב בעוד שעה.' : 'אין הרשאה לצפייה בכספים.'; return; }
+    const byIso=new Map(S.projects.map(p=>[String(p.iso_number),p.id]));
+    finClear();
+    (r.fin||[]).forEach(([iso,fee,sub,paid])=>{ const id=byIso.get(String(iso)); if(id!=null) S.finance[id]={base_fee:fee,submitted_total:sub,paid_total:paid}; });
+    S.bills=(r.bills||[]).map(([iso,num,sum,date,st,appr])=>({project_id:byIso.get(String(iso)),num,sum:+sum||0,date,status:st,approved:appr})).filter(b=>b.project_id!=null);
+    FIN.at=Date.now(); FIN.synced=r.synced||null;
+  }catch(e){ $('#moneyEmpty').textContent='לא ניתן לטעון את נתוני הכספים כרגע – נסה שוב בעוד רגע.'; FIN.busy=false; return; }
+  FIN.busy=false; showMoney();
+}
 function showMoney(){
+  if(GATE && isFin()){ if(FIN.at && Date.now()-FIN.at>15*60e3) finClear(); if(!FIN.at){ loadFin(); return; } }
   if(FIN_OFF){ S.finance={}; S.bills=[]; S.incr=[]; $('#moneyAll').classList.add('hide'); $('#moneyCard').classList.add('hide'); $('#moneyEmpty').classList.remove('hide');
     $('#moneyEmpty').textContent = isFin() ? 'נתונים כספיים לא זמינים כרגע.' : 'אין הרשאה לצפייה בכספים.'; return; }
   const hasFin = Object.keys(S.finance).length>0 || REAL===false;
@@ -1037,7 +1055,7 @@ function renderMoneyAll(){
   let T=[0,0,0]; rows.forEach(({f})=>{T[0]+=+f.base_fee||0;T[1]+=+f.submitted_total||0;T[2]+=+f.paid_total||0;});
   if(rows.length){ chunkRender('mTable',`<thead><tr><th>ISO</th><th>פרויקט</th><th>לקוח</th><th>סטטוס</th><th class="num">שכ"ט</th><th class="num">הוגש</th><th class="num">שולם</th><th class="num">יתרה לגבייה</th><th>חשבון אחרון</th></tr></thead>`, rows,
     ({p,f,lb})=>`<tr class="click" data-id="${p.id}"><td>${esc(p.iso_number)}</td><td>${esc(p.name)}</td><td>${esc(clientName(p.client_id))}</td><td>${esc(p.status)}</td><td class="num">${fmtMoney(f.base_fee)}</td><td class="num">${fmtMoney(f.submitted_total)}</td><td class="num">${fmtMoney(f.paid_total)}</td><td class="num">${fmtMoney((+f.submitted_total||0)-(+f.paid_total||0))}</td><td>${lb?lb.split('-').reverse().join('.'):''}</td></tr>`); }
-  else $('#mTable').innerHTML = `<tbody><tr><td class="empty">${Object.keys(S.finance).length?'לא נמצאו פרויקטים':'בקובץ הזה אין נתוני כספים. הכספים נמצאים בדף "PROJECTS דמו כספים" ובקובץ PROJECTS-demo-finance.html בתיקיית ההורדות.'}</td></tr></tbody>`;
+  else $('#mTable').innerHTML = `<tbody><tr><td class="empty">${Object.keys(S.finance).length?'לא נמצאו פרויקטים':(GATE ? 'עדיין אין נתוני כספים – הם יורדים ממאסטר בכל לילה ב-03:00.' : 'בקובץ הזה אין נתוני כספים.')}</td></tr></tbody>`;
   $('#mCount').textContent = rows.length ? `${rows.length.toLocaleString('he-IL')} פרויקטים · שכ"ט ${fmtMoney(T[0])} · הוגש ${fmtMoney(T[1])} · שולם ${fmtMoney(T[2])}`+(rows.length>LIM?` · מוצגים ${LIM} – צמצם בחיפוש`:'') : '';
 }
 $('#mTable').addEventListener('click',e=>{ const tr=e.target.closest('tr.click'); if(tr){ selectProject(projById(+tr.dataset.id)); showMoney(); } });
@@ -1320,7 +1338,9 @@ async function gate(){
   const m=lsGet(); let note='';
   if(m?.t){
     showBusy('פותח את הנתונים…',0);
-    try{ const r=await pmOpen(m.t); if(r.ok) return; note=WHY[r.why]||WHY.none; lsSet({e:m.e}); await cacheWipe(); }
+    /* שגיאת שרת חולפת בפתיחה הראשונה (השרת מתעורר) – ניסיון חוזר אחד בשקט */
+    const open=async()=>{ try{ return await pmOpen(m.t); }catch(e){ if(e.status>=500||e.status===0){ await new Promise(r=>setTimeout(r,1500)); return await pmOpen(m.t); } throw e; } };
+    try{ const r=await open(); if(r.ok) return; note=WHY[r.why]||WHY.none; lsSet({e:m.e}); await cacheWipe(); }
     catch(e){ note=errMsg(e); }
     hideBusy();
   }
