@@ -7,10 +7,10 @@
 <script>/* אבטחה: האפליקציה לא נטענת בתוך מסגרת של אתר אחר */ if(window.top!==window.self){ document.documentElement.style.display="none"; try{ window.top.location.replace(window.self.location.href); }catch(e){} }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PROJECTS · טיקטין</title>
-<link rel="icon" href="icon-192.png?v=1.8">
+<link rel="icon" href="icon-192.png?v=1.9">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
-<link rel="apple-touch-icon" href="icon-192.png?v=1.8">
+<link rel="apple-touch-icon" href="icon-192.png?v=1.9">
 <style>
 :root{
   --red:#d42a2f; --red-d:#a81f24; --orange:#f07a22;
@@ -47,6 +47,8 @@ nav.tabs{position:sticky;top:61px;z-index:15}
 nav.tabs button[data-tab=clients]{margin-right:auto}
 .projshow{height:var(--h);display:flex;align-items:center;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:#f7f7f8;font-weight:700;color:var(--red-d);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .projshow.none{color:var(--muted);font-weight:400}
+nav.tabs button.back{border-radius:8px;border-bottom:1px solid var(--line);margin:0 0 4px 10px;padding:6px 14px;background:#fff}
+nav.tabs button.back:disabled{opacity:.4;cursor:default}
 nav.tabs button.on{background:#fff;color:var(--red);border-color:var(--red);border-bottom:2px solid #fff;margin-bottom:-1px}
 main{padding:12px 16px 40px;max-width:1400px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
@@ -232,6 +234,7 @@ details.more summary{cursor:pointer;color:var(--muted);font-size:12px;margin:4px
   <button class="btn sm" id="btnOut" title="יציאה מהמערכת">יציאה</button>
 </header>
 <nav class="tabs">
+  <button id="btnBack" class="back" disabled title="חזרה למסך הקודם">→ חזור</button>
   <button data-tab="projects" class="on">פרויקטים</button>
   <button data-tab="hours">שעות</button>
   <button data-tab="card">כרטיס פרויקט</button>
@@ -400,6 +403,20 @@ details.more summary{cursor:pointer;color:var(--muted);font-size:12px;margin:4px
 
   <!-- ===== MONEY ===== -->
   <section id="tab-money" class="hide">
+    <div class="bar" id="mKinds" style="margin-bottom:8px">
+      <button class="btn pri" data-mk="bills" title="חשבונות שהוגשו, שכר טרחה ויתרה לגבייה">כספים – חשבונות</button>
+      <button class="btn" data-mk="quotes" title="הצעות מחיר ללקוחות">כספים – הצעות</button>
+    </div>
+    <div class="card hide" id="moneyQuotes">
+      <div class="bar" style="margin-bottom:8px"><h3 style="margin:0">הצעות מחיר – ממאסטר פלאן</h3><div class="sp"></div>
+        <div class="fld" style="min-width:150px"><select id="qStatus" title="סינון לפי סטטוס ההצעה"><option value="">כל הסטטוסים</option></select></div>
+        <div class="fld" style="min-width:120px"><select id="qYear" title="סינון לפי שנת ההצעה"><option value="">כל השנים</option></select></div>
+        <div class="fld" style="min-width:260px"><input id="qSearch" placeholder="חיפוש לפי מספר, שם, חברה או איש קשר"><button class="x" tabindex="-1" title="נקה">✕</button></div>
+        <button class="btn" id="qReset" title="איפוס החיפוש והסינונים">איפוס</button></div>
+      <div class="tblwrap" style="max-height:520px"><table id="qTable"></table></div>
+      <div class="bar" style="margin-top:8px"><span class="muted" id="qCount"></span><div class="sp"></div>
+        <button class="btn" data-exp="xlsx" data-t="qTable">Excel</button><button class="btn" data-exp="doc" data-t="qTable">Word</button><button class="btn" data-exp="pdf" data-t="qTable">PDF</button></div>
+    </div>
     <div class="card" id="moneyAll">
       <div class="bar" style="margin-bottom:8px"><h3 style="margin:0">סיכום כספים – כל הפרויקטים</h3><div class="sp"></div>
         <div class="fld" style="min-width:260px"><input id="mSearch" placeholder="חיפוש לפי מספר ISO, שם או לקוח"><button class="x" tabindex="-1" title="נקה">✕</button></div></div>
@@ -528,10 +545,10 @@ details.more summary{cursor:pointer;color:var(--muted);font-size:12px;margin:4px
 
 <script>
 /* ================= CONFIG ================= */
-const VERSION = '1.8';
-const VERSION_DATE = '07.12.2026';
+const VERSION = '1.9';
+const VERSION_DATE = '08.12.2026';
 /* תקופת הרצה: נתונים כספיים מושבתים לכל המשתמשים (גם הנהלה וכספים) */
-const FIN_OFF = false;   /* כספים: הנהלה בכירה ושכבת כספים (לירז, אורטל), נטענים מהשרת בזמן הצפייה ולא נשמרים במחשב */
+const FIN_OFF = false;   /* כספים: הנהלה בכירה, כספים חשבונות וכספים הצעות, נטענים מהשרת בזמן הצפייה ולא נשמרים במחשב */
 const SUPABASE_URL = 'https://wiwdszhdjnzyrbxxakbm.supabase.co';
 const SUPABASE_ANON_KEY = '';   // ימולא בהמשך
 const STATUSES = ['טרם התחיל','תכנון','מכרז','ביצוע','מוקפא','גמר','בוטל'];
@@ -654,7 +671,7 @@ function sbDB(sb){
 }
 
 /* ================= HELPERS ================= */
-const isFin = () => GATE ? ['fin','top'].includes(GATE.fin) : ['management','finance'].includes(me.role);
+const isFin = () => GATE ? ['fin','finq','top'].includes(GATE.fin) : ['management','finance'].includes(me.role);
 const isMgmt = () => me.role==='management';
 /* כתבי כמויות – הנהלה, ראשי צוותים ומזכירות (לפי טבלת ההרשאות; השרת בודק גם הרשאה אישית) */
 const BOQ_URL = 'https://tiktiny.github.io/tiktin-boq/';
@@ -751,8 +768,13 @@ document.addEventListener('blur',e=>{ const i=e.target; if(!i.classList||!i.clas
 
 /* ================= TABS ================= */
 const TABS=['projects','hours','card','money','reports','clients','admin'];
-function showTab(t){
-  $$('nav.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
+/* כפתור "חזור": כל מעבר מסך נרשם, וחזור (או כפתור החזרה של העכבר / Alt+חץ) מחזיר למסך הקודם */
+let curTab='projects', backN=0;
+function setBack(){ const b=$('#btnBack'); if(b) b.disabled=backN<=0; }
+function showTab(t,fromBack){
+  if(!fromBack && t!==curTab ){ history.pushState({tab:t},''); backN++; }
+  curTab=t; setBack();
+  $$('nav.tabs button[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
   TABS.forEach(x=>$('#tab-'+x).classList.toggle('hide',x!==t));
   if(t==='card') showCard();
   if(t==='money') showMoney();
@@ -761,7 +783,9 @@ function showTab(t){
   if(t==='hours'){ checkTimerProject(); syncHoursProject(); renderHours(); }
   window.scrollTo({top:0});
 }
-$$('nav.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$$('nav.tabs button[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('#btnBack').onclick=()=>{ if(backN>0) history.back(); };
+window.addEventListener('popstate',e=>{ if(backN>0) backN--; showTab(e.state?.tab||'projects',true); });
 
 /* ================= HOURS ================= */
 /* timer: {project_id, first:Date, acc:ms, seg:Date|null (null = paused), last:Date|null, planned:Date|null} */
@@ -1017,7 +1041,7 @@ $('#teamChips').addEventListener('click',async e=>{ const b=e.target.closest('[d
 $('#teamAddBtn').onclick=async()=>{ const id=+$('#teamSel').value; if(!id) return toast('בחר עובד'); await DB.teamAdd(curProj.id,id); renderTeam(); renderProjects(); toast('העובד נוסף לצוות'); };
 let FIN={at:0,busy:false,synced:null};
 /* כספים: רק בזיכרון, רק בזמן הצפייה; אחרי 15 דקות נמחקים ונטענים מחדש מהשרת */
-function finClear(){ S.finance={}; S.bills=[]; S.lastBill=null; FIN.at=0; }
+function finClear(){ S.finance={}; S.bills=[]; S.bids=[]; S.lastBill=null; FIN.at=0; }
 async function loadFin(){
   if(FIN.busy) return; FIN.busy=true;
   $('#moneyAll').classList.add('hide'); $('#moneyCard').classList.add('hide'); $('#moneyEmpty').classList.remove('hide'); $('#moneyEmpty').textContent='טוען נתוני כספים…';
@@ -1028,11 +1052,19 @@ async function loadFin(){
     finClear();
     (r.fin||[]).forEach(([iso,fee,sub,paid])=>{ const id=byIso.get(String(iso)); if(id!=null) S.finance[id]={base_fee:fee,submitted_total:sub,paid_total:paid}; });
     S.bills=(r.bills||[]).map(([iso,num,sum,date,st,appr])=>({project_id:byIso.get(String(iso)),num,sum:+sum||0,date,status:st,approved:appr})).filter(b=>b.project_id!=null);
+    S.bids=(r.bids||[]).map(([num,date,name,co,ct,sum,st,prob,note,act])=>({num,date:date||'',name,co,ct,sum,st,prob,note,act}));
     FIN.at=Date.now(); FIN.synced=r.synced||null;
   }catch(e){ $('#moneyEmpty').textContent='לא ניתן לטעון את נתוני הכספים כרגע – נסה שוב בעוד רגע.'; FIN.busy=false; return; }
   FIN.busy=false; showMoney();
 }
+let mKind='bills';
+$$('#mKinds button').forEach(b=>b.onclick=()=>{ mKind=b.dataset.mk; showMoney(); });
 function showMoney(){
+  $$('#mKinds button').forEach(b=>b.classList.toggle('pri',b.dataset.mk===mKind));
+  $('#mKinds').classList.toggle('hide',!isFin());
+  $('#moneyQuotes').classList.toggle('hide',!(isFin() && mKind==='quotes'));
+  if(GATE && isFin()){ if(FIN.at && Date.now()-FIN.at>15*60e3) finClear(); if(!FIN.at){ $('#moneyQuotes').classList.add('hide'); loadFin(); return; } }
+  if(isFin() && mKind==='quotes'){ ['#moneyAll','#moneyCard','#moneyEmpty'].forEach(x=>$(x).classList.add('hide')); renderQuotes(); return; }
   if(GATE && isFin()){ if(FIN.at && Date.now()-FIN.at>15*60e3) finClear(); if(!FIN.at){ loadFin(); return; } }
   if(FIN_OFF){ S.finance={}; S.bills=[]; S.incr=[]; $('#moneyAll').classList.add('hide'); $('#moneyCard').classList.add('hide'); $('#moneyEmpty').classList.remove('hide');
     $('#moneyEmpty').textContent = isFin() ? 'נתונים כספיים לא זמינים כרגע.' : 'אין הרשאה לצפייה בכספים.'; return; }
@@ -1045,6 +1077,25 @@ function showMoney(){
   const f=S.finance[curProj.id]||{}; $('#f_base').textContent=fmtMoney(f.base_fee); $('#f_sub').textContent=fmtMoney(f.submitted_total); $('#f_paid').textContent=fmtMoney(f.paid_total); $('#f_total').textContent=fmtMoney((+f.submitted_total||0)-(+f.paid_total||0));
   $('#moneyTitle').textContent='כספים – '+projLabel(curProj); renderBills();
 }
+/* הצעות מחיר: במאסטר אין שיוך לפרויקט – רשימה נפרדת, מהחדשה לישנה */
+function renderQuotes(){
+  const L=S.bids||[];
+  const fillSel=(sel,vals,first)=>{ const cur=sel.value; sel.innerHTML=`<option value="">${first}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join(''); sel.value=vals.includes(cur)?cur:''; };
+  if(!renderQuotes.filled || renderQuotes.filled!==L){ renderQuotes.filled=L;
+    fillSel($('#qStatus'),[...new Set(L.map(b=>b.st).filter(Boolean))].sort(),'כל הסטטוסים');
+    fillSel($('#qYear'),[...new Set(L.map(b=>b.date.slice(0,4)).filter(Boolean))].sort().reverse(),'כל השנים'); }
+  const q=$('#qSearch').value.trim().toLowerCase(), st=$('#qStatus').value, yr=$('#qYear').value;
+  const rows=L.filter(b=>(!st||b.st===st) && (!yr||b.date.startsWith(yr)) && (!q || [b.num,b.name,b.co,b.ct,b.note].join(' ').toLowerCase().includes(q)));
+  const D=d=>d?d.split('-').reverse().join('.'):'';
+  if(rows.length) chunkRender('qTable',`<thead><tr><th>מס' הצעה</th><th>תאריך</th><th>שם ההצעה</th><th>חברה</th><th>איש קשר</th><th class="num">סכום משוער</th><th>סטטוס</th><th>סיכוי</th><th>הערה</th></tr></thead>`, rows,
+    b=>`<tr><td>${esc(b.num)}</td><td>${D(b.date)}</td><td>${esc(b.name)}</td><td>${esc(b.co)}</td><td>${esc(b.ct)}</td><td class="num">${b.sum!=null?fmtMoney(b.sum):''}</td><td>${esc(b.st)}</td><td>${esc(b.prob)}</td><td>${esc(b.note)}</td></tr>`);
+  else $('#qTable').innerHTML=`<tbody><tr><td class="empty">${L.length?'לא נמצאו הצעות':'עדיין אין הצעות מחיר – הן יורדות ממאסטר בכל לילה ב-03:00.'}</td></tr></tbody>`;
+  const sum=rows.reduce((a,b)=>a+(+b.sum||0),0);
+  $('#qCount').textContent=rows.length?`${rows.length.toLocaleString('he-IL')} הצעות · סכום משוער ${fmtMoney(sum)}`:'';
+}
+$('#qSearch').addEventListener('input',debounce(()=>renderQuotes(),180));
+['#qStatus','#qYear'].forEach(x=>$(x).addEventListener('change',()=>renderQuotes()));
+$('#qReset').onclick=()=>{ $('#qSearch').value=''; $('#qStatus').value=''; $('#qYear').value=''; renderQuotes(); };
 const BILL_ST={1:'ביצירה',2:'הוגש',3:'אושר',4:'סגור'};
 $('#mSearch').addEventListener('input',debounce(()=>renderMoneyAll(),180));
 function renderMoneyAll(){
@@ -1352,6 +1403,9 @@ async function gate(){
   if(m?.t && note && note===errMsg({})){   /* אין רשת, אבל המחשב רשום – כפתור לניסיון חוזר */
     $('#gSend').textContent='נסה/י שוב'; $('#gSend').onclick=()=>location.reload(); $('#gEmail').disabled=true; await new Promise(()=>{}); }
   let email='', two=false;
+  /* נרשמת בחלון אחר של התוכנה (למשל בדפדפן ובאפליקציה המותקנת יחד) – החלון הזה נכנס לבד, בלי קודים נוספים */
+  const onReg=ev=>{ if(ev.key==='pm_auth'){ try{ if(JSON.parse(ev.newValue||'null')?.t) location.reload(); }catch(e){} } };
+  window.addEventListener('storage',onReg);
   const step=n=>{ $('#gStep1').classList.toggle('hide',n!==1); $('#gStep2').classList.toggle('hide',n!==2); $('#gStepD').classList.toggle('hide',n!=='d'); err(''); msg(''); };
   await new Promise(done=>{
     const send=async btn=>{ err(''); msg('');
@@ -1371,9 +1425,12 @@ async function gate(){
       if(c.length!==6) return err('הקוד הוא 6 ספרות'); if(two && c2.length!==6) return err('יש להקליד גם את קוד האישור מיובל (6 ספרות)');
       const b=$('#gGo'); b.disabled=true; b.textContent='בודק…';
       try{ const r=await rpc('pm_verify',{p_email:email,p_dev:devId(),p_code:c,p_code2:two?c2:null,p_ua:UA()});
-        if(r.error) err(r.error==='bad'?'הקוד שגוי – בדוק/י ונסה/י שוב':'הקוד כבר לא בתוקף – בקש/י קוד חדש');
+        if(r.error) err(r.error!=='bad' ? 'הקוד כבר לא בתוקף – בקש/י קוד חדש' : r.which===1 ? 'הקוד מהמייל שלך שגוי – בדוק/י ונסה/י שוב' : r.which===2 ? 'קוד האישור מיובל שגוי – בדוק/י ונסה/י שוב' : 'הקודים שגויים – בדוק/י ונסה/י שוב');
         else { lsSet({t:r.token,e:email}); showBusy('מוריד את הנתונים – בפעם הראשונה זה לוקח קצת יותר…',0);
-          try{ const o=await pmOpen(r.token); if(o.ok){ $('#gate').classList.add('hide'); done(); return; } err(WHY[o.why]||WHY.none); }
+          /* הרישום כבר הצליח: אם הטעינה נכשלת – טוענים שוב, ולא מבקשים קודים חדשים */
+          try{ let o; try{ o=await pmOpen(r.token); }catch(e){ await new Promise(z=>setTimeout(z,1500)); o=await pmOpen(r.token); }
+            if(o.ok){ $('#gate').classList.add('hide'); window.removeEventListener('storage',onReg); done(); return; } err(WHY[o.why]||WHY.none); }
+          catch(e){ hideBusy(); msg('הרישום הצליח – טוען שוב את התוכנה…'); setTimeout(()=>location.reload(),1500); return; }
           finally{ hideBusy(); } }
       }catch(e){ err(errMsg(e)); }
       b.disabled=false; b.textContent='כניסה'; };
@@ -1427,7 +1484,7 @@ function pmWire(db){
 let ADM=null;
 const A_ROLES=[['management','הנהלה'],['finance','כספים'],['team_lead','ראש צוות'],['employee','עובד']], A_DEPTS=[['buildings','מבנים (הרבסט)'],['infra','תשתיות (מאסטר)']];
 const A_EV={code_sent:'נשלח קוד',code_fail:'קוד שגוי',registered:'מחשב נרשם',device:'מחשב',unknown:'מייל לא מוכר ניסה להירשם',fin_view:'צפייה בכספים',fin_denied:'ניסיון גישה לכספים – נדחה',admin_save:'עדכון הרשאה',admin_revoke:'ביטול מחשב רשום',admin_denied:'ניסיון גישה להרשאות – נדחה',archive:'העברה לארכיון',unarchive:'החזרה מהארכיון',push_harvest:'העברת שעות להרבסט',logout:'יציאה – המחשב בוטל',fin_rate:'יותר מדי בקשות כספים – נחסם',fin_renew:'כספים – נדרש אימות מחדש',dl_code:'נשלח קוד הורדה',dl_ok:'קוד הורדה אושר',dl_fail:'קוד הורדה שגוי',dl_denied:'בקשת הורדה בלי הרשאה',install_denied:'ניסיון התקנה בלי קוד הורדה'};
-const A_FIN=[['none','—'],['fin','כספים'],['mgr','מנהלים'],['top','הנהלה בכירה']], A_FIN_RANK={none:0,fin:1,mgr:2,top:3};
+const A_FIN=[['none','—'],['fin','כספים חשבונות'],['finq','כספים הצעות'],['mgr','מנהלים'],['top','הנהלה בכירה']], A_FIN_RANK={none:0,fin:1,finq:1,mgr:2,top:3};
 async function admCall(op,arg){
   try{ const r=await rpc('pm_admin',{p_token:GATE.tok,p_op:op,p_arg:arg||null});
     if(r.error){ toast({denied:'אין הרשאה',dup:'כתובת המייל כבר רשומה למשתמש אחר',bad:'חסר שם, או שאחד הנתונים לא תקין',self:'אי אפשר לחסום את מנהל ההרשאות או להוריד לו הרשאה'}[r.error]||WHY[r.error]||'הפעולה נכשלה'); return null; }
@@ -1449,7 +1506,7 @@ function renderAdmin(extra){
     <td><select class="aL" title="ראש הצוות של העובד">${sel([['','—'],...leads.filter(l=>l.id!==u.id).map(l=>[l.id,l.name])],u.lead)}</select></td>
     <td class="c"><input type="checkbox" class="aA" title="עובד פעיל"${u.active!==false?' checked':''}></td>
     <td class="c"><input type="checkbox" class="aB" title="חסימת הגישה לתוכנה"${u.blocked?' checked':''}></td>
-    <td><select class="aF" title="מה רואה בכספים: כספים – כל נתוני הכספים; מנהלים – גם רווחיות, עלות עובדים וניצולת; הנהלה בכירה – הכול, כולל יומן הצפייה בכספים">${sel(A_FIN,u.fin||'none')}</select></td>
+    <td><select class="aF" title="מה רואה בכספים: כספים חשבונות / כספים הצעות – אותה גישה: חשבונות והצעות; מנהלים – גם רווחיות, עלות עובדים וניצולת; הנהלה בכירה – הכול, כולל יומן הצפייה בכספים">${sel(A_FIN,u.fin||'none')}</select></td>
     <td class="c"><input type="checkbox" class="aI" title="רשאי להוריד ולהתקין את התוכנה (רק יובל יכול לשנות)"${u.inst||u.adm?' checked':''}${ADM.me_adm&&!u.adm?'':' disabled'}></td>
     <td class="c"><input type="checkbox" class="aP" title="רשאי לתת ולבטל הרשאות (רק יובל יכול לשנות)"${u.perm||u.adm?' checked':''}${ADM.me_adm&&!u.adm?'':' disabled'}></td>
     <td>${(u.devices||[]).map(d=>`<button class="btn sm" data-rev="${d.id}" title="${esc((d.ua||'').slice(0,120))} · נרשם ${dtHe(d.at)} · גרסה ${esc(d.ver||'')} – לחיצה מבטלת את הרישום של המחשב הזה">${dtHe(d.seen||d.at)} – ביטול</button>`).join(' ')||'<span class="muted">לא נרשם</span>'}</td>
